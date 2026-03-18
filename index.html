@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能简历优化助手 | AI Resume Optimizer</title>
+    <meta name="description" content="上传简历+岗位JD，AI自动生成深度分析报告，指出亮点、剖析不足，给出可操作的修改建议">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="hero">
+        <div class="hero-bg"></div>
+        <div class="container">
+            <div class="hero-content">
+                <div class="badge">🤖 AI Powered</div>
+                <h1>智能简历优化助手</h1>
+                <p class="subtitle">上传简历 + 岗位 JD → 自动生成深度分析报告</p>
+                <div class="hero-stats">
+                    <div class="stat"><span class="stat-num">100+</span><span class="stat-label">分析维度</span></div>
+                    <div class="stat"><span class="stat-num">STAR</span><span class="stat-label">法则检测</span></div>
+                    <div class="stat"><span class="stat-num">60s</span><span class="stat-label">出报告</span></div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="container">
+        <div class="steps">
+            <div class="step active" data-step="1">
+                <div class="step-circle">1</div><span>配置模型</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" data-step="2">
+                <div class="step-circle">2</div><span>输入内容</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" data-step="3">
+                <div class="step-circle">3</div><span>生成报告</span>
+            </div>
+        </div>
+        <section class="card" id="config-section">
+            <div class="card-header">
+                <h2>⚙️ 第一步：配置 AI 模型</h2>
+                <p class="card-desc">选择模型并输入 API Key（数据仅在浏览器本地使用，不会上传服务器）</p>
+            </div>
+            <div class="form-group">
+                <label>选择模型</label>
+                <div class="model-selector">
+                    <button class="model-btn active" data-model="openai"
+                        data-url="https://api.openai.com/v1/chat/completions"><span
+                            class="model-icon">🟢</span><span>OpenAI GPT-4o</span></button>
+                    <button class="model-btn" data-model="deepseek"
+                        data-url="https://api.deepseek.com/v1/chat/completions"><span
+                            class="model-icon">🔵</span><span>DeepSeek V3</span></button>
+                    <button class="model-btn" data-model="custom" data-url=""><span
+                            class="model-icon">⚡</span><span>自定义API</span></button>
+                </div>
+            </div>
+            <div class="form-group" id="custom-url-group" style="display:none"><label for="api-url">API Base
+                    URL</label><input type="text" id="api-url" placeholder="https://your-api.com/v1/chat/completions">
+            </div>
+            <div class="form-group" id="custom-model-group" style="display:none"><label
+                    for="model-name">模型名称</label><input type="text" id="model-name" placeholder="gpt-4o"></div>
+            <div class="form-group">
+                <label for="api-key">API Key</label>
+                <div class="input-with-icon"><input type="password" id="api-key"
+                        placeholder="sk-xxxxxxxxxxxxxxxx"><button class="toggle-password"
+                        onclick="togglePassword()">👁️</button></div>
+            </div>
+            <button class="btn btn-primary" onclick="goToStep2()">下一步 →</button>
+        </section>
+        <section class="card hidden" id="input-section">
+            <div class="card-header">
+                <h2>📝 第二步：输入简历和 JD</h2>
+                <p class="card-desc">粘贴您的简历文本和目标岗位的招聘需求</p>
+            </div>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label for="resume">📄 简历内容 <button class="btn-small"
+                            onclick="loadSampleResume()">加载示例</button></label>
+                    <textarea id="resume" rows="14" placeholder="请粘贴您的简历文本内容..."></textarea>
+                    <div class="char-count"><span id="resume-count">0</span> 字</div>
+                </div>
+                <div class="form-group">
+                    <label for="jd">🎯 岗位 JD <button class="btn-small" onclick="loadSampleJD()">加载示例</button></label>
+                    <textarea id="jd" rows="14" placeholder="请粘贴目标岗位的招聘要求..."></textarea>
+                    <div class="char-count"><span id="jd-count">0</span> 字</div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="goToStep1()">← 上一步</button>
+                <button class="btn btn-primary btn-analyze" id="analyze-btn" onclick="analyze()">
+                    <span class="btn-text">🚀 开始分析</span>
+                    <span class="btn-loading hidden"><span class="spinner"></span> AI 分析中...</span>
+                </button>
+            </div>
+        </section>
+        <section class="card hidden" id="report-section">
+            <div class="card-header">
+                <h2>📊 分析报告</h2>
+                <div class="report-actions"><button class="btn btn-small" onclick="copyReport()">📋 复制报告</button><button
+                        class="btn btn-small" onclick="goToStep2()">🔄 重新分析</button></div>
+            </div>
+            <div id="report-content" class="report-content"></div>
+        </section>
+    </main>
+    <footer>
+        <div class="container">
+            <p>Built with ❤️ by <a href="https://github.com/hanjiayuan2025-coder"
+                    target="_blank">hanjiayuan2025-coder</a> · Powered by LLM</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
